@@ -1,6 +1,6 @@
 // Service worker: o app abre mesmo com internet fraca.
 // Páginas e código: tenta a rede primeiro. Dados da ANP: usa o cache e atualiza por trás.
-const V = "pc-v1";
+const V = "pc-v2";
 const SHELL = ["./", "./index.html", "./app.css", "./app.js", "./config.js", "./manifest.webmanifest", "./img/icon-192.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(V).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => {

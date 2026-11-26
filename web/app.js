@@ -78,7 +78,7 @@ function enrich(s) {
   const km = r.p ? hav(r.p, s) : null;
   return Object.assign({}, s, { km, kmShow: r.mine ? km : null, nota: score(s), pr, price: pr ? pr.v : null });
 }
-const kmTxt = (k) => (k == null ? "" : k < 1 ? Math.round(k * 1000 / 50) * 50 + " m" : one(k) + " km");
+const kmTxt = (k) => (k == null ? "" : k < 0.1 ? "aqui perto" : k < 1 ? Math.round(k * 1000 / 50) * 50 + " m" : one(k) + " km");
 function when(iso) {
   if (!iso) return "";
   const d = new Date(iso.length === 10 ? iso + "T12:00" : iso), days = Math.floor((Date.now() - d) / 864e5);
@@ -200,15 +200,21 @@ function drawPins() {
   const pri = (s) => (s.id === S.sel ? 1e7 : 0) + (best && s.id === best.id ? 1e6 : 0) + (s.price != null ? 1e4 : 0) + (s.nota || 0) * 100 - (s.km || 0);
   list.sort((a, b) => pri(b) - pri(a));
   const boxes = [], keep = new Map();
+  { // não deixa balão embaixo dos botões de zoom nem cortado na borda
+    const ms = $("#mapSide").getBoundingClientRect(), mm = $("#main").getBoundingClientRect();
+    boxes.push({ x: ms.left - mm.left - 6, y: ms.top - mm.top - 6, w: ms.width + 12, h: ms.height + 12 });
+  }
+  const W = $("#main").clientWidth;
   const hit = (r) => boxes.some((o) => r.x < o.x + o.w && r.x + r.w > o.x && r.y < o.y + o.h && r.y + r.h > o.y);
   let full = 0;
-  const topLim = 150, botLim = $("#main").clientHeight - (S.exp ? 0 : peekH());
+  const topLim = topGap(), botLim = $("#main").clientHeight - (S.exp ? 0 : peekH());
   for (const s of list) {
     if (keep.size >= 160) break;
     const p = map.project([s.lng, s.lat]);
     if (p.y > botLim + 30) continue;
-    const fr = { x: p.x - 66, y: p.y - 56, w: 132, h: 50 };
-    if (full < 45 && z >= 11 && fr.y > topLim && fr.y + fr.h < botLim && !hit(fr)) { boxes.push(fr); keep.set(s.id, "full"); full++; continue; }
+    const fr = { x: p.x - 60, y: p.y - 52, w: 120, h: 46 };
+    const temPreco = s.price != null || s.id === S.sel || (best && s.id === best.id);
+    if (temPreco && full < 45 && z >= 11 && fr.x > 4 && fr.x + fr.w < W - 4 && fr.y > topLim && fr.y + fr.h < botLim && !hit(fr)) { boxes.push(fr); keep.set(s.id, "full"); full++; continue; }
     const mr = { x: p.x - 18, y: p.y - 44, w: 36, h: 40 };
     if (!hit(mr)) { boxes.push(mr); keep.set(s.id, "mini"); }
   }
@@ -257,15 +263,15 @@ function avgPrice() {
 function card(s, o = {}) {
   const isB = best && s.id === best.id;
   const avg = avgPrice();
-  const save = o.save && isB && avg && avg - s.price >= 0.03 ? `<span class="save">R$ ${brl((avg - s.price) * S.tank[S.veh])} a menos no tanque que a média daqui</span>` : "";
+  const save = o.save && isB && avg && avg - s.price >= 0.03 ? `<span class="save">Economia de <b class="num">R$ ${brl((avg - s.price) * S.tank[S.veh])}</b> no tanque cheio</span>` : "";
   const tag = (s.al || []).length ? `<span class="pill warn">${ic("i-alert")}Alerta ANP</span>`
     : isB ? '<span class="pill best">Melhor opção</span>' : s.rod && S.veh === "truck" ? `<span class="pill road">${ic("i-road")}Rodovia</span>` : "";
   return `<button class="card ${o.rank ? "rank" : ""}" data-open="${s.id}">
     ${o.rank ? `<span class="rank-n num">${o.rank}</span>` : ""}${logo(s.b, "lg")}
     <span class="c-main"><span class="c-name">${esc(s.n)}</span>
       <span class="c-meta">${[kmTxt(s.kmShow), s.b].filter(Boolean).map(esc).join(" · ")}</span>
-      <span class="c-row"><span class="rate ${low(s.nota) ? "low" : ""} num">${one(s.nota)}</span>${tag}</span>${save}</span>
-    <span class="c-price">${s.price != null ? `<b class="num">${brl(s.price)}</b><small>R$/${S.fuel === "gnv" ? "m³" : "L"}</small>` : '<small>sem preço</small>'}</span>
+      <span class="c-row"><span class="rate ${low(s.nota) ? "low" : ""} num">${one(s.nota)}</span>${tag}</span></span>
+    <span class="c-price">${s.price != null ? `<b class="num">${brl(s.price)}</b><small>R$/${S.fuel === "gnv" ? "m³" : "L"}</small>` : '<small>sem preço</small>'}</span>${save}
   </button>`;
 }
 function sorted() {
@@ -326,18 +332,22 @@ function setVeh(v) {
 function peekH() { return $("#hsGrab").offsetHeight + $("#hsFeat").offsetHeight; }
 function layoutSheet() {
   const hs = $("#hs"), H = $("#main").clientHeight;
-  const h = S.exp ? H - 84 : peekH();
+  const h = S.exp ? H - topGap() : peekH();
   hs.style.height = h + "px"; hs.classList.toggle("exp", S.exp);
   $("#hsToggleTx").textContent = S.exp ? "Ver mapa" : "Ver lista";
   $("#hsToggle").setAttribute("aria-expanded", S.exp);
   $("#hsToggle svg").style.transform = S.exp ? "rotate(180deg)" : "";
   $("#mapSide").style.bottom = (S.exp ? peekH() : h) + 14 + "px";
 }
+function topGap() { // a lista aberta para logo abaixo da busca + combustíveis
+  const ft = $(".float-top"), m = $("#main");
+  return ft ? Math.round(ft.getBoundingClientRect().bottom - m.getBoundingClientRect().top + 10) : 84;
+}
 function setExp(v) { S.exp = v; renderHome(); }
 (function drag() {
   const g = $("#hsGrab"); let y0 = null, h0 = 0, moved = false;
   g.addEventListener("pointerdown", (e) => { if (e.target.closest("button")) return; y0 = e.clientY; h0 = $("#hs").offsetHeight; moved = false; g.setPointerCapture(e.pointerId); $("#hs").style.transition = "none"; });
-  g.addEventListener("pointermove", (e) => { if (y0 == null) return; const d = y0 - e.clientY; if (Math.abs(d) > 4) moved = true; $("#hs").style.height = Math.max(peekH(), Math.min($("#main").clientHeight - 84, h0 + d)) + "px"; });
+  g.addEventListener("pointermove", (e) => { if (y0 == null) return; const d = y0 - e.clientY; if (Math.abs(d) > 4) moved = true; $("#hs").style.height = Math.max(peekH(), Math.min($("#main").clientHeight - topGap(), h0 + d)) + "px"; });
   g.addEventListener("pointerup", (e) => {
     if (y0 == null) return; $("#hs").style.transition = ""; const d = y0 - e.clientY; y0 = null;
     if (!moved) { setExp(!S.exp); return; }

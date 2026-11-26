@@ -35,7 +35,14 @@ O site funciona no celular e no computador e pode ser instalado na tela inicial 
    **https://SEU-USUARIO.github.io/postocheck/**
 
 ## Atualização automática
-- **Toda terça-feira:** o site baixa os preços novos da ANP e localiza mais postos no mapa, cerca de 14 mil por semana. O mapa vai ficando mais completo com o tempo.
+- **Toda terça-feira:** o site baixa os preços novos da ANP e localiza os postos novos no mapa.
+- **Localização dos postos:** usa o CNEFE do IBGE, que tem a coordenada de todos os endereços do Brasil. Um estado inteiro sai em minutos. O que o IBGE não acha (como posto em rodovia) vai pelo OpenStreetMap, aos poucos.
+
+## Liberar mais estados no mapa
+Hoje o mapa tem o estado de **SP** completo. Para adicionar outros:
+1. No repositório, abra **Settings → Secrets and variables → Actions → aba Variables → New repository variable**.
+2. Em **Name**, coloque `ESTADOS`. Em **Value**, coloque as siglas separadas por espaço, por exemplo `SP MG PR RJ`.
+3. Abra **Actions → Publicar site → Run workflow**. Em uns 20 a 40 minutos os postos novos aparecem no mapa.
 - **Para mudar algo no site:** edite o arquivo direto no GitHub. O site é republicado sozinho.
 
 ## Segurança
