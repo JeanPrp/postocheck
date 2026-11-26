@@ -1,0 +1,72 @@
+# Publica o site do PostoCheck no GitHub Pages (grátis).
+# - A cada mudança no repositório: publica em ~5 minutos.
+# - Toda terça: baixa os dados novos da ANP e localiza mais postos no mapa.
+# Endereço do site: https://<seu-usuario>.github.io/<nome-do-repositorio>/
+name: Publicar site
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 9 * * 2"     # toda terça às 06:17 (horário de Brasília)
+  workflow_dispatch: {}       # botão "Run workflow"
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency: { group: site, cancel-in-progress: false }
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r pipeline/requirements.txt
+
+      - name: Dados da ANP (baixa os novos; se o site da ANP falhar, usa os que já estão no repositório)
+        run: |
+          mkdir -p site/data
+          if python pipeline/fetch_anp.py dados && python pipeline/build_data.py dados site/data pipeline/geocache.json; then
+            echo "Dados novos da ANP gerados."
+          else
+            echo "::warning::Não deu para baixar da ANP agora. Usando os dados guardados (seed/data.zip)."
+            rm -rf site/data && mkdir -p site/data && unzip -q seed/data.zip -d site/data
+          fi
+
+      - name: Localizar postos novos no mapa (só na execução semanal, até 4 h)
+        if: github.event_name == 'schedule' && hashFiles('site/data/pending.json') != ''
+        env:
+          GEOCODER_UA: ${{ vars.GEOCODER_UA || 'PostoCheck/1.0 (github.com/postocheck)' }}
+          GEOCACHE: pipeline/geocache.json
+          GEOCODE_MAX_SECONDS: "14400"
+        run: |
+          python pipeline/geocode.py site/data/pending.json
+          python pipeline/build_data.py dados site/data pipeline/geocache.json
+          git config user.name "postocheck-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add pipeline/geocache.json
+          git commit -m "Localização de postos: atualização automática" || echo "sem mudanças"
+          git push
+
+      - name: Montar o site
+        run: |
+          rm -f site/data/pending.json
+          cp -r web/. site/
+          OWNER="${{ github.repository_owner }}"
+          BASE="https://${OWNER,,}.github.io/${{ github.event.repository.name }}"
+          sed -i "s#content=\"img/og.png\"#content=\"$BASE/img/og.png\"#" site/index.html
+          touch site/.nojekyll
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: site }
+      - id: deploy
+        uses: actions/deploy-pages@v4
