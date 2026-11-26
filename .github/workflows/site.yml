@@ -41,20 +41,27 @@ jobs:
             rm -rf site/data && mkdir -p site/data && unzip -q seed/data.zip -d site/data
           fi
 
-      - name: Localizar postos novos no mapa (só na execução semanal, até 4 h)
-        if: github.event_name == 'schedule' && hashFiles('site/data/pending.json') != ''
+      - name: Localizar postos no mapa (IBGE/CNEFE + Nominatim)
+        if: github.event_name != 'push' && hashFiles('dados/cadastro.csv') != ''
         env:
           GEOCODER_UA: ${{ vars.GEOCODER_UA || 'PostoCheck/1.0 (github.com/postocheck)' }}
           GEOCACHE: pipeline/geocache.json
-          GEOCODE_MAX_SECONDS: "14400"
+          GEOCODE_MAX_SECONDS: "7200"
         run: |
-          python pipeline/geocode.py site/data/pending.json
+          # Estados liberados no mapa. Para adicionar mais, edite a variável ESTADOS
+          # (Settings > Secrets and variables > Actions > Variables), ex.: "SP MG PR RJ"
+          python pipeline/cnefe.py dados pipeline/geocache.json ${{ vars.ESTADOS || 'SP' }}
           python pipeline/build_data.py dados site/data pipeline/geocache.json
+          # o que o IBGE não achou (ex.: postos em rodovia) vai pelo Nominatim, devagar
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            python pipeline/geocode.py site/data/pending.json || true
+            python pipeline/build_data.py dados site/data pipeline/geocache.json
+          fi
           git config user.name "postocheck-bot"
           git config user.email "bot@users.noreply.github.com"
           git add pipeline/geocache.json
           git commit -m "Localização de postos: atualização automática" || echo "sem mudanças"
-          git push
+          git push || echo "não deu para gravar o cache agora"
 
       - name: Montar o site
         run: |
