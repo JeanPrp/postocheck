@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PostoCheck · Postos bons e baratos perto de você</title>
+<meta name="description" content="Veja preço, qualidade do combustível e fiscalizações da ANP dos postos perto de você. Grátis, para carro e caminhão.">
+<meta name="theme-color" content="#1A6BF0">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icon-192.png">
+<link rel="apple-touch-icon" href="img/icon-192.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="PostoCheck · Postos bons e baratos perto de você">
+<meta property="og:description" content="Preço, qualidade e fiscalização da ANP dos postos perto de você. Veja antes de abastecer.">
+<meta property="og:image" content="img/og.png">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.css" rel="stylesheet">
+<link href="app.css" rel="stylesheet">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-car" viewBox="0 0 24 24"><path d="M5 17h14v-5l-2-5H7l-2 5z"/><path d="M5 12h14"/><circle cx="8" cy="17" r="1.6"/><circle cx="16" cy="17" r="1.6"/></symbol>
+  <symbol id="i-truck" viewBox="0 0 24 24"><path d="M2 6h11v10H2z"/><path d="M13 9h4l4 4v3h-8z"/><circle cx="6" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H4v1a4 4 0 0 0 4 4M16 6h4v1a4 4 0 0 1-4 4"/><path d="M12 13v4M8 21h8"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol>
+  <symbol id="i-nav" viewBox="0 0 24 24"><path d="M3 11 21 3l-8 18-2-8z"/></symbol>
+  <symbol id="i-locate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></symbol>
+  <symbol id="i-pump" viewBox="0 0 24 24"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16"/><path d="M3 21h12M4 10h10"/><path d="M14 8h2a2 2 0 0 1 2 2v6a1.5 1.5 0 0 0 3 0V8l-3-3"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.5"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/></symbol>
+  <symbol id="i-msg" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-road" viewBox="0 0 24 24"><path d="M6 21 9 3M18 21 15 3M12 5v2M12 11v2M12 17v2"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.3 7-12a7 7 0 0 0-14 0c0 5.7 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></symbol>
+</svg>
+
+<div class="stage">
+  <aside class="promo" aria-label="Sobre o PostoCheck">
+    <div class="brand"><img src="img/icon-192.png" alt="" width="56" height="56"><span>PostoCheck</span></div>
+    <h1>Abasteça no posto certo.</h1>
+    <p>Preço, qualidade do combustível e fiscalizações da ANP de milhares de postos em todo o Brasil. Grátis, para carro e caminhão.</p>
+    <ul>
+      <li><svg class="i"><use href="#i-check"/></svg>Dados oficiais da ANP, atualizados toda semana</li>
+      <li><svg class="i"><use href="#i-check"/></svg>Alertas de combustível reprovado e bomba irregular</li>
+      <li><svg class="i"><use href="#i-check"/></svg>Opiniões e preços de outros motoristas</li>
+    </ul>
+    <div class="qr-box"><div id="qr" aria-hidden="true"></div><span>Aponte a câmera do celular<br>para abrir no seu telefone</span></div>
+  </aside>
+
+  <div class="phone">
+    <div class="app" id="app">
+      <main id="main">
+        <section class="view on" id="v-home" aria-label="Mapa">
+          <div id="map" aria-label="Mapa dos postos"></div>
+          <div class="float-top">
+            <div class="searchwrap">
+              <label class="searchbar" for="q">
+                <svg class="i"><use href="#i-search"/></svg>
+                <input id="q" type="search" placeholder="Cidade, rua ou posto" autocomplete="off" enterkeyhint="search">
+                <span class="vehicle" role="group" aria-label="Veículo">
+                  <button type="button" id="vCar" aria-pressed="true" aria-label="Carro"><svg class="i"><use href="#i-car"/></svg></button>
+                  <button type="button" id="vTruck" aria-pressed="false" aria-label="Caminhão"><svg class="i"><use href="#i-truck"/></svg></button>
+                </span>
+              </label>
+              <div class="sugg" id="sugg" role="listbox" hidden></div>
+            </div>
+            <div class="fuels" data-fuels role="group" aria-label="Combustível"></div>
+          </div>
+          <div class="map-side" id="mapSide">
+            <button class="mbtn" id="zIn" aria-label="Aproximar"><svg class="i"><use href="#i-plus"/></svg></button>
+            <button class="mbtn" id="zOut" aria-label="Afastar"><svg class="i"><use href="#i-minus"/></svg></button>
+            <button class="mbtn loc" id="locBtn" aria-label="Minha localização"><svg class="i"><use href="#i-locate"/></svg></button>
+          </div>
+          <div class="map-msg" id="mapMsg" hidden></div>
+
+          <div class="hs" id="hs">
+            <div class="hs-grab" id="hsGrab">
+              <div class="bar"></div>
+              <div class="hs-row">
+                <span class="hs-title" id="hsTitle">Melhor opção perto</span>
+                <button class="hs-toggle" id="hsToggle" aria-expanded="false"><span id="hsToggleTx">Ver lista</span><svg class="i"><use href="#i-up"/></svg></button>
+              </div>
+            </div>
+            <div class="hs-feat" id="hsFeat"></div>
+            <div class="hs-tools">
+              <span class="hint" id="hint"></span>
+              <select class="sort" id="sort" aria-label="Ordenar">
+                <option value="value">Melhor opção</option>
+                <option value="price">Mais barato</option>
+                <option value="dist">Mais perto</option>
+                <option value="score">Melhor nota</option>
+              </select>
+            </div>
+            <div class="hs-list" id="list"></div>
+          </div>
+        </section>
+
+        <section class="view" id="v-rank">
+          <div class="page-head">
+            <h2>Ranking da região</h2>
+            <p class="lead" id="rankWhere">Postos na área do mapa</p>
+            <div class="fuels flat" data-fuels role="group" aria-label="Combustível"></div>
+          </div>
+          <div class="seg" role="group" aria-label="Tipo de ranking">
+            <button data-rank="best" aria-pressed="true">Melhores</button>
+            <button data-rank="cheap" aria-pressed="false">Mais baratos</button>
+            <button data-rank="avoid" aria-pressed="false">Atenção</button>
+          </div>
+          <div class="list" id="rankList"></div>
+        </section>
+
+        <section class="view" id="v-fav">
+          <div class="page-head"><h2>Meus postos</h2></div>
+          <div class="list" id="favList" style="padding-top:8px"></div>
+        </section>
+
+        <section class="view" id="v-me">
+          <div class="page-head"><h2>Conta</h2></div>
+          <div class="label">Seu veículo</div>
+          <div class="rows">
+            <div class="row"><svg class="i"><use href="#i-truck"/></svg><div class="grow">Sou caminhoneiro<small>Diesel e postos de rodovia</small></div><button class="switch" id="swTruck" role="switch" aria-checked="false" aria-label="Sou caminhoneiro"></button></div>
+            <div class="row"><svg class="i"><use href="#i-pump"/></svg><div class="grow">Tanque<small>Para calcular a economia</small></div><input class="tank num" id="tank" type="number" min="10" max="2000" inputmode="numeric" aria-label="Litros do tanque"><span style="color:var(--ink-2)">L</span></div>
+          </div>
+          <div class="pro" id="installCard">
+            <h3>Instale no seu celular</h3>
+            <p>Abre direto da tela inicial, como um aplicativo. Não ocupa espaço.</p>
+            <button id="installBtn"><svg class="i"><use href="#i-download"/></svg>Instalar</button>
+          </div>
+          <div class="rows">
+            <button class="row" id="meShare"><svg class="i"><use href="#i-share"/></svg><span class="grow">Indicar para um amigo</span><svg class="i"><use href="#i-chev"/></svg></button>
+            <button class="row" id="meHow"><svg class="i"><use href="#i-info"/></svg><span class="grow">Como a nota é calculada</span><svg class="i"><use href="#i-chev"/></svg></button>
+            <button class="row" id="meAbout"><svg class="i"><use href="#i-lock"/></svg><span class="grow">Privacidade e termos</span><svg class="i"><use href="#i-chev"/></svg></button>
+            <button class="row" id="meDelete"><svg class="i"><use href="#i-x"/></svg><span class="grow">Apagar meus dados</span><svg class="i"><use href="#i-chev"/></svg></button>
+          </div>
+          <p class="foot" id="dataDate"></p>
+        </section>
+
+        <section class="sheet" id="sheet" aria-label="Ficha do posto">
+          <div class="sheet-head">
+            <button class="ibtn" id="back" aria-label="Voltar"><svg class="i"><use href="#i-back"/></svg></button>
+            <div style="display:flex;gap:10px">
+              <button class="ibtn" id="shareBtn" aria-label="Compartilhar"><svg class="i"><use href="#i-share"/></svg></button>
+              <button class="ibtn" id="favBtn" aria-label="Salvar nos meus postos"><svg class="i"><use href="#i-star"/></svg></button>
+            </div>
+          </div>
+          <div class="sheet-body" id="sBody"></div>
+        </section>
+      </main>
+
+      <nav class="tabbar" aria-label="Navegação">
+        <button data-tab="home" aria-current="page"><svg class="i"><use href="#i-map"/></svg>Mapa</button>
+        <button data-tab="rank"><svg class="i"><use href="#i-trophy"/></svg>Ranking</button>
+        <button data-tab="fav"><svg class="i"><use href="#i-star"/></svg>Meus postos</button>
+        <button data-tab="me"><svg class="i"><use href="#i-user"/></svg>Conta</button>
+      </nav>
+
+      <!-- Janelas -->
+      <div class="modal" id="mReport" role="dialog" aria-modal="true" aria-labelledby="rTitle">
+        <form class="modal-card" id="reportForm" novalidate>
+          <h3 id="rTitle">Relatar problema</h3>
+          <p id="rWhere"></p>
+          <div class="chips" id="rTypes"></div>
+          <textarea id="rText" maxlength="500" placeholder="O que aconteceu? (opcional)" aria-label="O que aconteceu"></textarea>
+          <div class="err" id="rErr" role="alert"></div>
+          <button class="primary" type="submit">Enviar relato</button>
+          <div class="anp">Para a ANP fiscalizar, registre também no canal oficial:
+            <a href="https://www.gov.br/pt-br/servicos/denunciar-irregularidades-em-postos-de-combustiveis" target="_blank" rel="noopener">Denúncia na ANP (gov.br)</a>
+            <span>Telefone grátis: <b class="num">0800 970 0267</b></span>
+          </div>
+          <button class="secondary" type="button" data-close>Cancelar</button>
+        </form>
+      </div>
+
+      <div class="modal" id="mPrice" role="dialog" aria-modal="true" aria-labelledby="pTitle">
+        <form class="modal-card" id="priceForm" novalidate>
+          <h3 id="pTitle">Atualizar preço</h3>
+          <p id="pWhere"></p>
+          <div class="chips" id="pFuels"></div>
+          <label class="money"><span>R$</span><input id="pVal" inputmode="decimal" placeholder="0,00" maxlength="5" aria-label="Preço por litro"></label>
+          <div class="warnline" id="pWarn"></div>
+          <div class="err" id="pErr" role="alert"></div>
+          <button class="primary" type="submit">Enviar preço</button>
+          <button class="secondary" type="button" data-close>Cancelar</button>
+        </form>
+      </div>
+
+      <div class="modal" id="mReview" role="dialog" aria-modal="true" aria-labelledby="vTitle">
+        <form class="modal-card" id="reviewForm" novalidate>
+          <h3 id="vTitle">Avaliar posto</h3>
+          <p id="vWhere"></p>
+          <div class="stars-in" id="vStars" role="radiogroup" aria-label="Nota em estrelas"></div>
+          <textarea id="vText" maxlength="500" placeholder="Conte como foi (opcional)" aria-label="Comentário"></textarea>
+          <label class="check"><input type="checkbox" id="vCam"> Sou caminhoneiro</label>
+          <p class="small">Não escreva telefone, nome de funcionário ou acusação sem prova.</p>
+          <div class="err" id="vErr" role="alert"></div>
+          <button class="primary" type="submit">Publicar avaliação</button>
+          <button class="secondary" type="button" data-close>Cancelar</button>
+        </form>
+      </div>
+
+      <div class="modal" id="mHow" role="dialog" aria-modal="true" aria-labelledby="hTitle">
+        <div class="modal-card">
+          <h3 id="hTitle">Como a nota é calculada</h3>
+          <div class="formula">
+            <div><span>Qualidade do combustível (testes da ANP)</span><b>30%</b></div>
+            <div><span>Fiscalizações da ANP (2 anos)</span><b>20%</b></div>
+            <div><span>Bombas (medida certa)</span><b>15%</b></div>
+            <div><span>Estrelas dos motoristas</span><b>20%</b></div>
+            <div><span>Relatos de problema (90 dias)</span><b>15%</b></div>
+          </div>
+          <p>Quando falta informação, as outras partes ganham mais peso. Posto com pouca informação fica perto de 7. Interdição recente limita a nota a 4,9.</p>
+          <button class="primary" data-close>Entendi</button>
+        </div>
+      </div>
+
+      <div class="modal" id="mAbout" role="dialog" aria-modal="true" aria-labelledby="aTitle">
+        <div class="modal-card">
+          <h3 id="aTitle">Privacidade e termos</h3>
+          <p><b>Dados oficiais.</b> Preços, testes de qualidade, fiscalizações e cadastro vêm dos dados abertos da ANP. O PostoCheck não tem ligação com a ANP, distribuidoras ou bandeiras.</p>
+          <p><b>A nota é informativa.</b> É um cálculo automático, não um laudo. Confira o preço na bomba antes de abastecer.</p>
+          <p><b>Sua localização</b> fica só no seu aparelho e não é enviada para nós.</p>
+          <p><b>Sem cadastro.</b> Para avaliar, o app cria uma conta anônima. Avaliações aparecem sem nome. Você pode apagar tudo em Conta → Apagar meus dados.</p>
+          <p><b>Regras.</b> É proibido publicar ofensas, dados pessoais, acusações sem prova ou avaliações falsas. Comentários denunciados são revisados e podem ser removidos.</p>
+          <p><a href="privacidade.html" target="_blank" rel="noopener">Política de privacidade completa</a></p>
+          <p id="aContact"></p>
+          <button class="primary" data-close>Fechar</button>
+        </div>
+      </div>
+
+      <div class="ad" id="ad" role="dialog" aria-modal="true" aria-label="Patrocinado">
+        <div class="ad-top"><span class="ad-tag">Patrocinado</span><button class="ad-x" id="adX">Fechar</button></div>
+        <div class="ad-body" id="adBody"></div>
+        <div class="ad-foot">
+          <div class="ad-prog"><i id="adBar"></i></div>
+          <div class="ad-left" id="adLeft">Liberando em 6 s</div>
+        </div>
+        <div class="ad-done">
+          <div class="ok"><svg class="i"><use href="#i-check"/></svg></div>
+          <h3>Liberado por 24 horas</h3>
+          <button id="adOk">Ver detalhes</button>
+        </div>
+      </div>
+
+      <div class="welcome" id="welcome" hidden>
+        <div class="w-card">
+          <img src="img/icon-192.png" alt="" width="72" height="72">
+          <h2>Bem-vindo ao PostoCheck</h2>
+          <p>Veja o preço e a nota de cada posto antes de abastecer. A nota usa testes de qualidade e fiscalizações da ANP.</p>
+          <button class="primary" id="wLoc"><svg class="i"><use href="#i-locate"/></svg>Ver postos perto de mim</button>
+          <button class="secondary" id="wSkip">Prefiro buscar a cidade</button>
+        </div>
+      </div>
+
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" defer></script>
+<script src="app.js"></script>
+</body>
+</html>
